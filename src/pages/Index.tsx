@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Shield, ChevronDown, BookOpen, Scan } from "lucide-react";
+import { Shield, ChevronDown, BookOpen, Scan, LogOut, User } from "lucide-react";
 import { ScanButton } from "@/components/ScanButton";
 import { ScanResult, ScanResultData } from "@/components/ScanResult";
 import { ScanSummary } from "@/components/ScanSummary";
@@ -8,8 +8,16 @@ import { simulateScan } from "@/lib/scanSimulation";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Index = () => {
+  const { user, signOut } = useAuth();
   const [isScanning, setIsScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [results, setResults] = useState<ScanResultData[]>([]);
@@ -30,30 +38,53 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background grid-pattern">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-border/50 bg-card/30 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg cyber-gradient">
-              <Shield className="h-6 w-6 text-primary-foreground" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg cyber-gradient neon-glow-cyan">
+                <Shield className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <div>
+                <h1 className="text-xl font-display font-bold neon-text-cyan">Network Guardian</h1>
+                <p className="text-sm text-muted-foreground">AI-Powered Intrusion Detection</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold">Network Guardian</h1>
-              <p className="text-sm text-muted-foreground">AI-Powered Intrusion Detection System</p>
-            </div>
+            
+            {/* User Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="neon-border gap-2">
+                  <User className="h-4 w-4" />
+                  <span className="hidden sm:inline font-mono text-sm">
+                    {user?.email?.split("@")[0]}
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="bg-card border-border">
+                <DropdownMenuItem className="text-muted-foreground text-xs font-mono">
+                  {user?.email}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={signOut} className="text-destructive cursor-pointer">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
 
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="scan" className="space-y-8">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2">
-            <TabsTrigger value="scan" className="flex items-center gap-2">
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 bg-muted/50 neon-border">
+            <TabsTrigger value="scan" className="flex items-center gap-2 font-semibold data-[state=active]:bg-primary/20">
               <Scan className="h-4 w-4" />
               Scan Network
             </TabsTrigger>
-            <TabsTrigger value="learn" className="flex items-center gap-2">
+            <TabsTrigger value="learn" className="flex items-center gap-2 font-semibold data-[state=active]:bg-primary/20">
               <BookOpen className="h-4 w-4" />
               Learn More
             </TabsTrigger>
@@ -63,7 +94,7 @@ const Index = () => {
           <TabsContent value="scan" className="space-y-8">
             {/* Hero Section */}
             <section className="text-center py-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              <h2 className="text-3xl md:text-4xl font-display font-bold mb-4 neon-text-cyan">
                 Protect Your Network with AI
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
@@ -76,9 +107,9 @@ const Index = () => {
                 
                 {isScanning && (
                   <div className="w-full max-w-md space-y-2 animate-fade-in-up">
-                    <Progress value={scanProgress} className="h-2" />
-                    <p className="text-sm text-muted-foreground">
-                      Analyzing network traffic... {Math.round(scanProgress)}%
+                    <Progress value={scanProgress} className="h-2 neon-glow-cyan" />
+                    <p className="text-sm text-muted-foreground font-mono">
+                      ANALYZING NETWORK TRAFFIC... {Math.round(scanProgress)}%
                     </p>
                   </div>
                 )}
@@ -91,9 +122,9 @@ const Index = () => {
                 <ScanSummary results={results} />
 
                 <div className="space-y-4">
-                  <h3 className="text-xl font-bold flex items-center gap-2">
+                  <h3 className="text-xl font-display font-bold flex items-center gap-2 neon-text-cyan">
                     Detailed Results
-                    <span className="text-sm font-normal text-muted-foreground">
+                    <span className="text-sm font-normal text-muted-foreground font-sans">
                       ({results.length} connections analyzed)
                     </span>
                   </h3>
@@ -104,7 +135,7 @@ const Index = () => {
                 </div>
 
                 <div className="text-center pt-4">
-                  <Button onClick={handleScan} variant="outline" size="lg">
+                  <Button onClick={handleScan} variant="outline" size="lg" className="neon-border font-semibold">
                     Run Another Scan
                   </Button>
                 </div>
@@ -122,31 +153,31 @@ const Index = () => {
                 </p>
 
                 <div className="grid gap-4 md:grid-cols-3 max-w-3xl mx-auto">
-                  <div className="p-6 rounded-xl border bg-card text-center">
+                  <div className="p-6 rounded-xl neon-border bg-card/50 text-center hover:neon-glow-cyan transition-all duration-300">
                     <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-safe-bg flex items-center justify-center">
-                      <span className="text-2xl">✓</span>
+                      <span className="text-2xl text-safe">✓</span>
                     </div>
-                    <h4 className="font-semibold text-safe">Normal Traffic</h4>
+                    <h4 className="font-display font-semibold text-safe">Normal Traffic</h4>
                     <p className="text-sm text-muted-foreground mt-1">
                       Safe, everyday network activity
                     </p>
                   </div>
 
-                  <div className="p-6 rounded-xl border bg-card text-center">
+                  <div className="p-6 rounded-xl neon-border bg-card/50 text-center hover:neon-glow-magenta transition-all duration-300">
                     <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-warning-bg flex items-center justify-center">
-                      <span className="text-2xl">⚠</span>
+                      <span className="text-2xl text-warning">⚠</span>
                     </div>
-                    <h4 className="font-semibold text-warning">Suspicious Activity</h4>
+                    <h4 className="font-display font-semibold text-warning">Suspicious Activity</h4>
                     <p className="text-sm text-muted-foreground mt-1">
                       Unusual patterns worth reviewing
                     </p>
                   </div>
 
-                  <div className="p-6 rounded-xl border bg-card text-center">
+                  <div className="p-6 rounded-xl neon-border bg-card/50 text-center hover:neon-glow-purple transition-all duration-300">
                     <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-danger-bg flex items-center justify-center">
-                      <span className="text-2xl">✕</span>
+                      <span className="text-2xl text-danger">✕</span>
                     </div>
-                    <h4 className="font-semibold text-danger">Known Attacks</h4>
+                    <h4 className="font-display font-semibold text-danger">Known Attacks</h4>
                     <p className="text-sm text-muted-foreground mt-1">
                       Identified malicious behavior
                     </p>
@@ -164,11 +195,10 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t bg-card/50 mt-16">
+      <footer className="border-t border-border/50 bg-card/30 mt-16">
         <div className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
-          <p>
-            <strong>Educational Demo:</strong> This is a simulated demonstration of 
-            machine learning-based network intrusion detection for academic purposes.
+          <p className="font-mono text-xs">
+            <span className="text-primary">[ EDUCATIONAL DEMO ]</span> • ML-BASED NETWORK INTRUSION DETECTION • ACADEMIC PURPOSES ONLY
           </p>
         </div>
       </footer>
